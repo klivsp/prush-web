@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prush — The ember that outlasts the flame</title>
+<meta name="description" content="Prush helps you build meaningful routines one tap at a time, keeping your streak alive while respecting your privacy.">
+<style>
+  :root{
+    --bg:#090909;
+    --card:#141414;
+    --accent:#D71920;
+    --accent-2:#FF6B1A;
+    --highlight:#FFD65A;
+    --text:#FFFFFF;
+    --text-2:#A8A8A8;
+    --border:rgba(255,255,255,.08);
+    --ember-gradient: linear-gradient(135deg, var(--accent), var(--accent-2) 55%, var(--highlight));
+    --max-width:1200px;
+    --ease: cubic-bezier(.22,.61,.36,1);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+
+  html{
+    scroll-behavior:smooth;
+  }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  img,svg{ display:block; max-width:100%; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{
+    max-width:var(--max-width);
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* Focus states */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible{
+    outline:2px solid var(--highlight);
+    outline-offset:3px;
+    border-radius:6px;
+  }
+
+  ::selection{ background:var(--accent); color:#fff; }
+
+  /* ---------- Nav ---------- */
+  header.site-nav{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:50;
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    background:rgba(9,9,9,.72);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:64px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-weight:700; letter-spacing:.04em; font-size:15px;
+  }
+  .brand .mark{ width:22px; height:22px; }
+  nav.links{ display:flex; gap:28px; }
+  nav.links a{
+    font-size:14px; color:var(--text-2);
+    transition:color .25s var(--ease);
+  }
+  nav.links a:hover{ color:var(--text); }
+  .nav-cta{
+    font-size:13px;
+    padding:9px 16px;
+    border-radius:100px;
+    background:var(--card);
+    border:1px solid var(--border);
+    color:var(--text);
+    transition:border-color .25s var(--ease), transform .25s var(--ease);
+    white-space:nowrap;
+  }
+  .nav-cta:hover{ border-color:rgba(255,255,255,.2); transform:translateY(-1px); }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:140px 24px 100px;
+    overflow:hidden;
+  }
+  #ember-field{
+    position:absolute; inset:0;
+    pointer-events:none;
+    z-index:0;
+  }
+  .ember-particle{
+    position:absolute;
+    bottom:-10px;
+    border-radius:50%;
+    background:radial-gradient(circle, var(--highlight), var(--accent-2) 60%, transparent 70%);
+    opacity:0;
+    filter:blur(.3px);
+    animation:rise linear infinite;
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) translateX(0); opacity:0; }
+    8%{ opacity:.9; }
+    50%{ transform:translateY(-50vh) translateX(var(--drift)); }
+    92%{ opacity:.5; }
+    100%{ transform:translateY(-100vh) translateX(calc(var(--drift) * 2)); opacity:0; }
+  }
+
+  .hero-inner{ position:relative; z-index:1; max-width:680px; }
+
+  .hero-ring{
+    width:104px; height:104px;
+    margin:0 auto 32px;
+    position:relative;
+  }
+  .hero-ring svg{ width:100%; height:100%; }
+  .hero-ring .ring-glow{
+    position:absolute; inset:-30%;
+    background:radial-gradient(circle, rgba(215,25,32,.35), transparent 65%);
+    filter:blur(6px);
+    z-index:-1;
+    animation:pulse-glow 4.5s ease-in-out infinite;
+  }
+  @keyframes pulse-glow{
+    0%,100%{ opacity:.55; transform:scale(1); }
+    50%{ opacity:1; transform:scale(1.08); }
+  }
+
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--text-2);
+    margin:0 0 18px;
+  }
+
+  h1.wordmark{
+    font-size:clamp(52px, 10vw, 92px);
+    font-weight:800;
+    letter-spacing:-.03em;
+    margin:0;
+    line-height:.95;
+    background:linear-gradient(180deg, #fff 0%, #fff 55%, #cfcfcf 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .subtitle{
+    font-size:clamp(18px, 2.6vw, 22px);
+    font-weight:600;
+    margin:18px 0 0;
+    background:var(--ember-gradient);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .lede{
+    color:var(--text-2);
+    font-size:17px;
+    max-width:480px;
+    margin:24px auto 0;
+  }
+
+  .hero-actions{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    margin-top:40px;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:14px 26px;
+    border-radius:100px;
+    font-size:15px;
+    font-weight:600;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease), background .3s var(--ease);
+  }
+  .btn-primary{
+    background:var(--ember-gradient);
+    color:#fff;
+    box-shadow:0 8px 30px -8px rgba(215,25,32,.55);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 12px 36px -6px rgba(255,107,26,.6); }
+  .btn-secondary{
+    background:transparent;
+    border-color:var(--border);
+    color:var(--text);
+  }
+  .btn-secondary:hover{ border-color:rgba(255,255,255,.28); background:rgba(255,255,255,.03); }
+
+  /* ---------- Sections generic ---------- */
+  section{
+    padding:120px 0;
+    position:relative;
+  }
+  .section-head{
+    text-align:center;
+    max-width:620px;
+    margin:0 auto 64px;
+  }
+  .section-head .eyebrow{ margin-bottom:14px; }
+  h2{
+    font-size:clamp(32px, 5vw, 44px);
+    font-weight:800;
+    letter-spacing:-.02em;
+    margin:0 0 18px;
+  }
+  .section-head p{
+    color:var(--text-2);
+    font-size:17px;
+    margin:0;
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(28px);
+    transition:opacity .8s var(--ease), transform .8s var(--ease);
+  }
+  .reveal.in{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  /* ---------- About ---------- */
+  .about{
+    border-top:1px solid var(--border);
+  }
+  .about-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:64px;
+    align-items:center;
+  }
+  .about-text p{
+    color:var(--text-2);
+    font-size:17px;
+    margin:0 0 18px;
+  }
+  .about-text p:last-child{ margin-bottom:0; }
+  .about-text strong{ color:var(--text); font-weight:600; }
+  .ember-art{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .ember-art svg{ width:100%; max-width:340px; }
+
+  /* ---------- Features ---------- */
+  .features{ border-top:1px solid var(--border); }
+  .feature-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:20px;
+  }
+  .feature-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:32px 28px;
+    transition:transform .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease);
+  }
+  .feature-card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(255,255,255,.16);
+    background:#171717;
+  }
+  .feature-icon{
+    width:44px; height:44px;
+    border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, rgba(215,25,32,.18), rgba(255,107,26,.18));
+    margin-bottom:20px;
+    font-size:20px;
+  }
+  .feature-card h3{
+    font-size:18px;
+    margin:0 0 8px;
+    font-weight:700;
+  }
+  .feature-card p{
+    color:var(--text-2);
+    font-size:14.5px;
+    margin:0;
+  }
+
+  /* ---------- Philosophy ---------- */
+  .philosophy{
+    border-top:1px solid var(--border);
+    text-align:center;
+    overflow:hidden;
+  }
+  .philosophy-ring{
+    position:absolute;
+    top:50%; left:50%;
+    width:900px; height:900px;
+    transform:translate(-50%,-50%);
+    border:1px solid rgba(215,25,32,.14);
+    border-radius:50%;
+    pointer-events:none;
+  }
+  .philosophy-ring::before{
+    content:"";
+    position:absolute; inset:60px;
+    border:1px solid rgba(255,107,26,.1);
+    border-radius:50%;
+  }
+  .philosophy-inner{
+    position:relative;
+    max-width:720px;
+    margin:0 auto;
+  }
+  blockquote{
+    margin:0;
+    font-size:clamp(24px, 4vw, 36px);
+    font-weight:700;
+    letter-spacing:-.01em;
+    line-height:1.35;
+  }
+  blockquote span{ display:block; color:var(--text-2); font-weight:600; }
+
+  /* ---------- FAQ ---------- */
+  .faq{ border-top:1px solid var(--border); }
+  .faq-list{
+    max-width:720px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  details.faq-item{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:4px 24px;
+    transition:border-color .3s var(--ease);
+  }
+  details.faq-item[open]{ border-color:rgba(255,255,255,.18); }
+  summary.faq-q{
+    list-style:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 0;
+    cursor:pointer;
+    font-weight:600;
+    font-size:16px;
+  }
+  summary.faq-q::-webkit-details-marker{ display:none; }
+  .faq-icon{
+    flex:0 0 auto;
+    width:22px; height:22px;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .35s var(--ease);
+  }
+  details[open] .faq-icon{ transform:rotate(45deg); }
+  .faq-a{
+    color:var(--text-2);
+    font-size:15px;
+    padding:0 0 22px;
+    max-width:600px;
+  }
+
+  /* ---------- Support ---------- */
+  .support{ border-top:1px solid var(--border); text-align:center; }
+  .support-card{
+    max-width:520px;
+    margin:0 auto;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:56px 40px;
+  }
+  .support-card p{ color:var(--text-2); margin:0 0 28px; }
+  .mail-btn{
+    display:inline-flex; gap:10px; align-items:center;
+    padding:14px 24px;
+    border-radius:100px;
+    background:var(--ember-gradient);
+    color:#fff;
+    font-weight:600;
+    font-size:15px;
+    box-shadow:0 8px 30px -8px rgba(215,25,32,.5);
+    transition:transform .3s var(--ease);
+  }
+  .mail-btn:hover{ transform:translateY(-2px); }
+  .version-tag{
+    margin-top:32px;
+    font-size:13px;
+    color:var(--text-2);
+    letter-spacing:.02em;
+  }
+  .version-tag strong{ color:var(--text); display:block; font-size:12px; text-transform:uppercase; letter-spacing:.14em; margin-bottom:6px; font-weight:600; }
+
+  /* ---------- Legal ---------- */
+  .legal{
+    border-top:1px solid var(--border);
+  }
+  .legal .wrap{ max-width:760px; }
+  .legal-date{
+    color:var(--text-2);
+    font-size:14px;
+    margin:-8px 0 40px;
+    text-align:center;
+  }
+  .legal h3{
+    font-size:19px;
+    margin:36px 0 10px;
+    font-weight:700;
+  }
+  .legal h3:first-of-type{ margin-top:0; }
+  .legal p{
+    color:var(--text-2);
+    font-size:15.5px;
+    margin:0;
+  }
+  .legal-block + .legal-block{ border-top:1px solid var(--border); padding-top:8px; }
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--border);
+    padding:64px 0 40px;
+  }
+  .footer-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:32px;
+    padding-bottom:40px;
+    border-bottom:1px solid var(--border);
+  }
+  .footer-brand{ display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.04em; }
+  .footer-brand .mark{ width:22px; height:22px; }
+  .footer-links{ display:flex; gap:28px; }
+  .footer-links a{ color:var(--text-2); font-size:14px; transition:color .25s var(--ease); }
+  .footer-links a:hover{ color:var(--text); }
+  .footer-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    padding-top:28px;
+    font-size:13px;
+    color:var(--text-2);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px){
+    nav.links{ display:none; }
+    .about-grid{ grid-template-columns:1fr; gap:40px; }
+    .about-art{ order:-1; }
+    .feature-grid{ grid-template-columns:1fr; }
+    .hero-actions{ flex-direction:column; width:100%; }
+    .btn{ width:100%; justify-content:center; }
+    section{ padding:88px 0; }
+    .philosophy-ring{ width:600px; height:600px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.01ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.01ms !important;
+      scroll-behavior:auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main" style="position:absolute;left:-999px;top:0;background:#fff;color:#000;padding:10px 16px;border-radius:8px;z-index:100;">Skip to content</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Prush home">
+      <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="url(#navgrad)"/>
+        <defs>
+          <linearGradient id="navgrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#D71920"/>
+            <stop offset="0.6" stop-color="#FF6B1A"/>
+            <stop offset="1" stop-color="#FFD65A"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      PRUSH
+    </a>
+    <nav class="links" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="#support">Support</a>
+    </nav>
+    <a class="nav-cta" href="#support">Contact Support</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div id="ember-field" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-ring" aria-hidden="true">
+        <div class="ring-glow"></div>
+        <svg viewBox="0 0 104 104">
+          <circle cx="52" cy="52" r="44" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/>
+          <circle cx="52" cy="52" r="44" fill="none" stroke="url(#herogrid)" stroke-width="6" stroke-linecap="round" stroke-dasharray="276.4" stroke-dashoffset="70" transform="rotate(-90 52 52)"/>
+          <defs>
+            <linearGradient id="herogrid" x1="0" y1="0" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#D71920"/>
+              <stop offset="0.55" stop-color="#FF6B1A"/>
+              <stop offset="1" stop-color="#FFD65A"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <p class="eyebrow">Habit tracking, reimagined</p>
+      <h1 class="wordmark">PRUSH</h1>
+      <p class="subtitle">The ember that outlasts the flame</p>
+      <p class="lede">Small habits become lasting change. Prush helps you build meaningful routines one tap at a time, keeping your streak alive while respecting your privacy.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#support" role="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.462 2.093-1.153 2.85-.757.83-1.98 1.47-2.98 1.4-.13-1.1.44-2.24 1.11-2.95.78-.85 2.14-1.48 3.02-1.3zM20.9 17.3c-.55 1.28-1.22 2.55-2.2 3.7-.86 1-1.85 2.14-3.15 2.15-1.24.02-1.64-.78-3.06-.78-1.42 0-1.86.76-3.03.8-1.28.04-2.26-1.08-3.13-2.08-1.7-1.98-3-5.58-1.26-8.02.87-1.22 2.35-1.98 3.68-2 1.22-.02 2.37.83 3.12.83.74 0 2.14-1.02 3.6-.87.62.03 2.36.25 3.47 1.9-.09.06-2.07 1.22-2.05 3.63.02 2.87 2.52 3.82 2.55 3.84-.02.06-.4 1.4-1.31 2.9z"/></svg>
+          Download on the App Store
+        </a>
+        <a class="btn btn-secondary" href="#support" role="button">Contact Support</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="wrap about-grid">
+      <div class="about-text reveal">
+        <p class="eyebrow">What is Prush?</p>
+        <h2>The ember that remembers the fire.</h2>
+        <p>In <strong>Albanian</strong>, "prush" is the glowing ember that remains after a fire has faded.</p>
+        <p>The flames disappear, but the ember continues to glow, waiting to ignite again.</p>
+        <p>That's the philosophy behind Prush. Habits aren't about perfection. They're about returning, one day at a time.</p>
+      </div>
+      <div class="ember-art about-art reveal" aria-hidden="true">
+        <svg viewBox="0 0 320 320" fill="none">
+          <defs>
+            <radialGradient id="emberglow" cx="50%" cy="55%" r="55%">
+              <stop offset="0%" stop-color="#FFD65A"/>
+              <stop offset="45%" stop-color="#FF6B1A"/>
+              <stop offset="100%" stop-color="#D71920" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="embercore" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF3D0"/>
+              <stop offset="35%" stop-color="#FFD65A"/>
+              <stop offset="75%" stop-color="#FF6B1A"/>
+              <stop offset="100%" stop-color="#D71920"/>
+            </radialGradient>
+          </defs>
+          <circle cx="160" cy="160" r="150" fill="url(#emberglow)" opacity="0.35"/>
+          <g>
+            <ellipse cx="160" cy="185" rx="70" ry="46" fill="url(#embercore)"/>
+            <ellipse cx="140" cy="165" rx="26" ry="18" fill="#FFF3D0" opacity=".55"/>
+            <path d="M160 60c10 30-14 40-14 66 0 16 14 24 14 24s14-8 14-24c0-26-24-36-14-66z" fill="url(#embercore)" opacity=".9"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Features</p>
+        <h2>Everything a habit needs. Nothing it doesn't.</h2>
+        <p>Built to be quiet, fast, and entirely yours.</p>
+      </div>
+      <div class="feature-grid">
+
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">🔥</div>
+          <h3>One Tap Tracking</h3>
+          <p>Complete habits with a single tap.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">⭕</div>
+          <h3>Beautiful Progress Rings</h3>
+          <p>Watch your habits glow from ember red to warm gold.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">📈</div>
+          <h3>Habit Health</h3>
+          <p>Know which habits are thriving and which need attention.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">📊</div>
+          <h3>Insights</h3>
+          <p>Weekly, monthly, yearly and all-time statistics.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">🗓</div>
+          <h3>Flexible Schedules</h3>
+          <p>Daily or selected weekdays.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">🔔</div>
+          <h3>Smart Reminders</h3>
+          <p>Only remind you if today's habit hasn't been completed.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">🛡</div>
+          <h3>Privacy First</h3>
+          <p>Everything stays on your device.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">✨</div>
+          <h3>Milestones</h3>
+          <p>Celebrate consistency at 7, 30, 100 days and beyond.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PHILOSOPHY -->
+  <section class="philosophy">
+    <div class="philosophy-ring" aria-hidden="true"></div>
+    <div class="wrap philosophy-inner reveal">
+      <blockquote>
+        Keep the ember alive.
+        <span>Small actions repeated every day become lasting change.</span>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">FAQ</p>
+        <h2>Good to know</h2>
+      </div>
+      <div class="faq-list reveal">
+
+        <details class="faq-item">
+          <summary class="faq-q">What does Prush mean?
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </summary>
+          <p class="faq-a">Prush is the Albanian word for glowing embers that remain after a fire.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Does Prush require an account?
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </summary>
+          <p class="faq-a">No.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Does Prush sync my data?
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </summary>
+          <p class="faq-a">No. Everything stays locally on your device.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Do you collect analytics?
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </summary>
+          <p class="faq-a">No. Prush does not track you.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Can I export my habits?
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </summary>
+          <p class="faq-a">If supported by your version, yes.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">How can I contact support?
+            <span class="faq-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </summary>
+          <p class="faq-a">Email us anytime.</p>
+        </details>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPORT -->
+  <section class="support" id="support">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Support</p>
+        <h2>Need help?</h2>
+      </div>
+      <div class="support-card reveal">
+        <p>We're happy to help.</p>
+        <a class="mail-btn" href="mailto:diy1media@gmail.com">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z" opacity="0"/><path d="M3 6l9 7 9-7"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+          support@prush.app
+        </a>
+        <div class="version-tag">
+          <strong>Current Version</strong>
+          1.0
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section class="legal" id="privacy">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Legal</p>
+        <h2>Privacy Policy</h2>
+      </div>
+      <p class="legal-date">Effective Date: August 2026</p>
+
+      <div class="reveal">
+        <div class="legal-block">
+          <h3>Overview</h3>
+          <p>Prush respects your privacy. Everything is stored locally.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Data Collection</h3>
+          <p>Prush does not collect personal information.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Habit Data</h3>
+          <p>Stored locally on your device. Never uploaded.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Notifications</h3>
+          <p>Only local notifications are used.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Analytics</h3>
+          <p>No analytics.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Tracking</h3>
+          <p>No tracking.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Advertising</h3>
+          <p>No ads.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Third Party Services</h3>
+          <p>None.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Data Sharing</h3>
+          <p>No data is shared.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Children's Privacy</h3>
+          <p>Prush does not knowingly collect data from children.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Contact</h3>
+          <p><a href="mailto:diy1media@gmail.com" style="color:var(--highlight);">support@prush.app</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TERMS -->
+  <section class="legal" id="terms">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Legal</p>
+        <h2>Terms of Use</h2>
+      </div>
+
+      <div class="reveal">
+        <div class="legal-block">
+          <h3>License</h3>
+          <p>Prush grants you a personal, non-transferable license to use the app for your own habit tracking. You may not copy, resell, or redistribute it.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Use</h3>
+          <p>Use Prush respectfully and lawfully. You are responsible for the device and data you choose to keep on it.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Disclaimer</h3>
+          <p>Prush is provided "as is." We do our best to keep it reliable, but we make no guarantees it will be error-free or uninterrupted.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Limitation of Liability</h3>
+          <p>Prush is not liable for any indirect or incidental damages arising from the use of the app.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Changes</h3>
+          <p>These terms may be updated occasionally. Continued use of Prush means you accept the current version.</p>
+        </div>
+        <div class="legal-block">
+          <h3>Contact</h3>
+          <p><a href="mailto:support@prush.app" style="color:var(--highlight);">support@prush.app</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <a class="footer-brand" href="#top" aria-label="Prush home">
+        <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" fill="url(#footgrad)"/>
+          <defs>
+            <linearGradient id="footgrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#D71920"/>
+              <stop offset="0.6" stop-color="#FF6B1A"/>
+              <stop offset="1" stop-color="#FFD65A"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        PRUSH
+      </a>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#support">Support</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#terms">Terms</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Prush</span>
+      <span>The ember that outlasts the flame.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // Respect reduced motion
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Ember particle field
+  var field = document.getElementById('ember-field');
+  if(field && !reduceMotion){
+    var count = window.innerWidth < 700 ? 14 : 26;
+    for(var i=0;i<count;i++){
+      var p = document.createElement('span');
+      p.className = 'ember-particle';
+      var size = Math.random()*4 + 2;
+      p.style.width = size+'px';
+      p.style.height = size+'px';
+      p.style.left = Math.random()*100+'%';
+      p.style.setProperty('--drift', (Math.random()*80-40)+'px');
+      var duration = Math.random()*10 + 10;
+      p.style.animationDuration = duration+'s';
+      p.style.animationDelay = (Math.random()*duration)+'s';
+      field.appendChild(p);
+    }
+  }
+
+  // Intersection Observer reveal
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduceMotion){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // Only one FAQ item open at a time
+  var faqItems = document.querySelectorAll('.faq-item');
+  faqItems.forEach(function(item){
+    item.addEventListener('toggle', function(){
+      if(item.open){
+        faqItems.forEach(function(other){
+          if(other !== item) other.removeAttribute('open');
+        });
+      }
+    });
+  });
+
+  // Skip link visibility on focus
+  var skip = document.querySelector('.skip-link');
+  if(skip){
+    skip.addEventListener('focus', function(){ skip.style.left = '16px'; skip.style.top='16px'; });
+    skip.addEventListener('blur', function(){ skip.style.left = '-999px'; });
+  }
+})();
+</script>
+
+</body>
+</html>
